@@ -1,30 +1,61 @@
 # Ambiente Virtual
-venv/
 .venv/
+venv/
 env/
+bin/
+lib/
+share/
+Include/
+pyvenv.cfg
+
+# Reflex / Web Assets
+.web/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+node_modules/
 
 # Configurações e Segredos
 .env
-
-# Firebase - Chaves Secretas (NUNCA commitar!)
-FireBase/
+.env.*
+!.env.example
 *.json
+FireBase/
+!FireBase/.keep # Caso queira manter a pasta vazia
 
 # Banco de Dados
-SQL/*.db
+*.db
+*.sqlite3
+postgres-data/
+SQL/
 
-# Python
-**/__pycache__/
-*.pyc
-
-# IDEs
+# IDEs / Editores
 .vscode/
+.idea/
+*.swp
+*.swo
 
-# Arquivos de sistema e do Assistente IA
+# Logs e Temporários
+*.log
+*.pdf
 .DS_Store
 Thumbs.db
 .agent/
 .states/
 Brain.md
-*.txt
-*.log
+TODO.md
+att*.txt
+conversa*.txt
+log*.txt
+Backend/logterminal.txt
+
+# Conhecimento / RAG Data
+Backend/conhecimentos/
+
+
+# Artefatos de Build
+dist/
+build/
+*.egg-info/

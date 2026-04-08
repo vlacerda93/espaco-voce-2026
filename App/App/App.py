@@ -12,6 +12,11 @@ import Backend.banco_dados_pg as banco_dados
 import Backend.LLM.ia_manager as ia_manager
 import Backend.auth_manager as auth_manager
 
+# --- ADICIONE ESTA LINHA AQUI ---
+auth_manager.initialize_firebase() 
+
+# --- FIREBASE SETUP (JAVASCRIPT) ---
+# Mantenha o resto do código que já estava aí (firebase_module_script, etc)
 # --- FIREBASE SETUP ---
 # Script 1: módulo ES6 que inicializa o Firebase e expõe os objetos via window
 firebase_module_script = f"""
@@ -314,10 +319,10 @@ def ikigai() -> rx.Component:
                     )
                 )),
                 rx.box(rx.el.svg(
-                    rx.el.circle(cx="110", cy="75", r="58", fill="rgba(63, 81, 181, 0.2)", stroke="#5C6BC0", class_name="ikigai-circle", on_click=lambda: State.select_pilar("PAIXÃO")),
-                    rx.el.circle(cx="110", cy="145", r="58", fill="rgba(92, 107, 192, 0.2)", stroke="#5C6BC0", class_name="ikigai-circle", on_click=lambda: State.select_pilar("RENDA")),
-                    rx.el.circle(cx="75", cy="110", r="58", fill="rgba(63, 81, 181, 0.2)", stroke="#5C6BC0", class_name="ikigai-circle", on_click=lambda: State.select_pilar("TALENTO")),
-                    rx.el.circle(cx="145", cy="110", r="58", fill="rgba(92, 107, 192, 0.2)", stroke="#5C6BC0", class_name="ikigai-circle", on_click=lambda: State.select_pilar("MISSÃO")),
+                    rx.el.circle(cx="110", cy="75", r="58", fill="rgba(187, 247, 208, 0.3)", stroke="#4ADE80", class_name="ikigai-circle", on_click=lambda: State.select_pilar("PAIXÃO")),
+                    rx.el.circle(cx="110", cy="145", r="58", fill="rgba(187, 247, 208, 0.3)", stroke="#4ADE80", class_name="ikigai-circle", on_click=lambda: State.select_pilar("RENDA")),
+                    rx.el.circle(cx="75", cy="110", r="58", fill="rgba(187, 247, 208, 0.3)", stroke="#4ADE80", class_name="ikigai-circle", on_click=lambda: State.select_pilar("TALENTO")),
+                    rx.el.circle(cx="145", cy="110", r="58", fill="rgba(187, 247, 208, 0.3)", stroke="#4ADE80", class_name="ikigai-circle", on_click=lambda: State.select_pilar("MISSÃO")),
                     rx.el.circle(cx="110", cy="110", r="28", fill="white", stroke="#E2E8F0"),
                     rx.el.text("IKIGAI", x="110", y="114", text_anchor="middle", font_size="10", font_weight="800", fill="#2D3748"),
                     width="280", height="280", view_box="0 0 220 220"
@@ -336,19 +341,20 @@ def navbar() -> rx.Component:
 
 def trail_item(title: str, is_active: bool = False, is_locked: bool = True) -> rx.Component:
     return rx.vstack(
-        rx.box(rx.center(rx.icon(tag="lock" if is_locked else ("play" if is_active else "check"), size=15), width="100%", height="100%"), width="45px", height="45px", border_radius="full", bg=rx.match(State.tema, ("hacker", rx.cond(is_locked, "#001100", rx.cond(is_active, "#00FF41", "#003B00"))), ("zen_rose", rx.cond(is_locked, "rgba(255,255,255,0.4)", rx.cond(is_active, "#E5989B", "#FFB4A2"))), rx.cond(is_locked, "#EDF2F7", rx.cond(is_active, "#4895EF", "#A0AEC0"))), color=rx.cond(is_active, "white", rx.match(State.tema, ("zen_rose", "#6D597A"), ("hacker", "#003B41"), "#718096")), border=rx.cond(is_active, "2px solid white", "none")),
-        rx.text(title, size="1", weight="medium", width="60px", text_align="center", color=rx.match(State.tema, ("zen_rose", "#C77D9A"), ("hacker", "#00FF41"), "#718096")), align_items="center"
+        rx.box(rx.center(rx.icon(tag="lock" if is_locked else ("play" if is_active else "check"), size=15), width="100%", height="100%"), width="45px", height="45px", border_radius="full", bg=rx.match(State.tema, ("hacker", rx.cond(is_locked, "#001100", rx.cond(is_active, "#00FF41", "#003B00"))), ("zen_rose", rx.cond(is_locked, "rgba(255,255,255,0.4)", rx.cond(is_active, "#E5989B", "#FFB4A2"))), rx.cond(is_locked, "#EDF2F7", rx.cond(is_active, "#4895EF", "#A0AEC0"))), color=rx.cond(is_active, "white", rx.match(State.tema, ("zen_rose", "#6D597A"), ("hacker", "#003B41"), ("low_dark", "white"), "black")), border=rx.cond(is_active, "2px solid white", "none")),
+        rx.text(title, size="1", weight="medium", width="60px", text_align="center", color=rx.match(State.tema, ("zen_rose", "#C77D9A"), ("hacker", "#00FF41"), ("low_dark", "rgba(255,255,255,0.7)"), "black")), align_items="center"
     )
 
 def meditation_trail() -> rx.Component:
     return rx.vstack(
-        rx.text("Degraus do seu Ikigai", size="4", weight="bold", padding_bottom="1em"),
+        rx.text("Degraus do seu Ikigai", size="4", weight="bold", padding_bottom="1em", color=rx.match(State.tema, ("hacker", "#00FF41"), ("low_dark", "white"), "black")),
         rx.cond(State.jornada_passos, rx.hstack(rx.foreach(State.jornada_passos, lambda item: rx.hstack(rx.tooltip(trail_item("Passo Concluído", is_active=False, is_locked=False), content=item["resumo"]), rx.box(width="30px", height="2px", bg="#EDF2F7", margin_top="-20px"))), rx.tooltip(trail_item("Você está aqui", is_active=True, is_locked=False), content="Aguardando a conclusão dos objetivos atuais."), spacing="0", overflow_x="auto", width="100%", padding_x="1em", justify="start"), rx.hstack(trail_item("Passo 1", is_active=True, is_locked=False), rx.text("Iniciando jornada...", size="2", italic=True, opacity=0.7))),
         bg=rx.match(State.tema, ("hacker", "black"), ("low_dark", "#1A1B26"), ("zen_rose", "rgba(255, 255, 255, 0.2)"), "rgba(255,255,255,0.4)"), padding="2em", border_radius="15px", width="100%"
     )
 
 def card_custom(title: str, content: rx.Component, icon: str = "", footer: rx.Component = rx.box()) -> rx.Component:
-    return rx.vstack(rx.hstack(rx.icon(tag=icon, size=18) if icon else rx.box(), rx.text(title, size="4", weight="bold"), spacing="2", padding_bottom="0.5em"), content, footer, bg=rx.match(State.tema, ("hacker", "black"), ("low_dark", "#1A1B26"), ("zen_rose", "rgba(255, 255, 255, 0.4)"), "white"), padding="1.5em", border_radius="15px", width="100%", align_items="start")
+    text_color = rx.match(State.tema, ("hacker", "#00FF41"), ("low_dark", "white"), ("zen_rose", "#6D597A"), "black")
+    return rx.vstack(rx.hstack(rx.icon(tag=icon, size=18) if icon else rx.box(), rx.text(title, size="4", weight="bold", color=text_color), spacing="2", padding_bottom="0.5em"), content, footer, bg=rx.match(State.tema, ("hacker", "black"), ("low_dark", "#1A1B26"), ("zen_rose", "rgba(255, 255, 255, 0.4)"), "white"), padding="1.5em", border_radius="15px", width="100%", align_items="start")
 
 def onboarding_view() -> rx.Component:
     return rx.center(rx.vstack(rx.heading("Bem-vindo ao Espaço Você", size="8", weight="bold"), rx.text("Vamos iniciar sua jornada para encontrar seu Ikigai.", size="4"), rx.vstack(rx.cond(State.onboarding_step == 1, rx.vstack(rx.input(value=State.onboarding_nome, on_change=State.set_onboarding_nome, placeholder="Seu nome...", width="100%"), rx.button("Próximo", on_click=lambda: State.set_onboarding_step(2), width="100%"), spacing="4", width="100%")), rx.cond(State.onboarding_step == 2, rx.vstack(rx.text("❤️ O que você ama fazer?", weight="bold"), rx.text_area(value=State.onboarding_gosta, on_change=State.set_onboarding_gosta, placeholder="Eu amo...", width="100%"), rx.hstack(rx.button("Voltar", on_click=lambda: State.set_onboarding_step(1)), rx.button("Próximo", on_click=lambda: State.set_onboarding_step(3), flex="1"), width="100%"), spacing="4", width="100%")), rx.cond(State.onboarding_step == 3, rx.vstack(rx.text("💪 No que você é bom?", weight="bold"), rx.text_area(value=State.onboarding_bom, on_change=State.set_onboarding_bom, placeholder="Eu sou bom em...", width="100%"), rx.hstack(rx.button("Voltar", on_click=lambda: State.set_onboarding_step(2)), rx.button("Próximo", on_click=lambda: State.set_onboarding_step(4), flex="1"), width="100%"), spacing="4", width="100%")), rx.cond(State.onboarding_step == 4, rx.vstack(rx.text("🌍 O que o mundo precisa?", weight="bold"), rx.text_area(value=State.onboarding_precisa, on_change=State.set_onboarding_precisa, placeholder="O mundo precisa de...", width="100%"), rx.hstack(rx.button("Voltar", on_click=lambda: State.set_onboarding_step(3)), rx.button("Próximo", on_click=lambda: State.set_onboarding_step(5), flex="1"), width="100%"), spacing="4", width="100%")), rx.cond(State.onboarding_step == 5, rx.vstack(rx.text("💰 Pelo que você pode ser pago?", weight="bold"), rx.text_area(value=State.onboarding_pago, on_change=State.set_onboarding_pago, placeholder="Eu posso ser pago por...", width="100%"), rx.hstack(rx.button("Voltar", on_click=lambda: State.set_onboarding_step(4)), rx.button("Finalizar", on_click=State.finish_onboarding, flex="1"), width="100%"), spacing="4", width="100%")), width="100%"), bg="white", padding="3em", border_radius="3xl", background="black"), width="100%", height="100vh", background="black")
@@ -388,9 +394,9 @@ def index() -> rx.Component:
                             rx.flex(
                                 rx.box(card_custom("Sua Jornada até aqui", meditation_trail(), icon="map"), width=["100%", "100%", "58%"]),
                                 rx.vstack(
-                                    card_custom("Diário de Insights", rx.vstack(rx.text_area(value=State.insight_input, on_change=State.set_insight_input, placeholder="O que você descobriu hoje?", width="100%", height="120px"), rx.button("Salvar Reflexão", on_click=State.save_insight, color_scheme="grass", width="100%"), spacing="3", width="100%"), icon="notebook-pen", footer=rx.text(f"Último Insight: {State.last_insight}", size="1", italic=True)),
-                                    card_custom("Status do Projeto", rx.vstack(rx.heading(State.projeto_nome, size="4"), rx.text(State.projeto_frase, weight="bold", color="grass"), rx.text(f"Objetivo: {State.projeto_objetivo}", size="1"), rx.badge(f"PASSO {State.projeto_passo}", color_scheme="grass"), spacing="2"), icon="rocket"),
-                                    card_custom("Propósito Sugerido", rx.text(State.proposito_sugerido, italic=True), icon="sparkles"),
+                                    card_custom("Diário de Insights", rx.vstack(rx.text_area(value=State.insight_input, on_change=State.set_insight_input, placeholder="O que você descobriu hoje?", width="100%", height="120px"), rx.button("Salvar Reflexão", on_click=State.save_insight, color_scheme="grass", width="100%"), spacing="3", width="100%"), icon="notebook-pen", footer=rx.text(f"Último Insight: {State.last_insight}", size="1", italic=True, color=rx.match(State.tema, ("hacker", "#00FF41"), ("low_dark", "white"), "black"))),
+                                    card_custom("Status do Projeto", rx.vstack(rx.heading(State.projeto_nome, size="4", color=rx.match(State.tema, ("hacker", "#00FF41"), ("low_dark", "white"), "black")), rx.text(State.projeto_frase, weight="bold", color="grass"), rx.text(f"Objetivo: {State.projeto_objetivo}", size="1", color=rx.match(State.tema, ("hacker", "#00FF41"), ("low_dark", "white"), "black")), rx.badge(f"PASSO {State.projeto_passo}", color_scheme="grass"), spacing="2"), icon="rocket"),
+                                    card_custom("Propósito Sugerido", rx.text(State.proposito_sugerido, italic=True, color=rx.match(State.tema, ("hacker", "#00FF41"), ("low_dark", "white"), "black")), icon="sparkles"),
                                     spacing="4", width=["100%", "100%", "38%"]
                                 ),
                                 width="100%", spacing="4", flex_wrap="wrap", justify="center"
